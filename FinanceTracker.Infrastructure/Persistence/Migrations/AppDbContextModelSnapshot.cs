@@ -173,6 +173,16 @@ namespace FinanceTracker.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("Users");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-1111-111111111111"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Email = "demo@financetracker.dev",
+                            FullName = "Demo User",
+                            PasswordHash = "not-set"
+                        });
                 });
 
             modelBuilder.Entity("FinanceTracker.Domain.Entities.Budget", b =>
