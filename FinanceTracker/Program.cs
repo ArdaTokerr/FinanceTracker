@@ -1,19 +1,29 @@
 ﻿using System.Text.Json.Serialization;
 using FinanceTracker.Application;
 using FinanceTracker.Application.Common.Interfaces;
+using FinanceTracker.Extensions;
 using FinanceTracker.Infrastructure;
 using FinanceTracker.Middleware;
 using FinanceTracker.Services;
+using Microsoft.AspNetCore.Mvc.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Katmanlar
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
-builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
-// Enum'lar JSON'da 1/2 yerine "Income"/"Expense" olarak görünsün
-builder.Services.AddControllers()
+// Kimlik doğrulama
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+builder.Services.AddJwtAuthentication(builder.Configuration);
+
+builder.Services.AddControllers(options =>
+{
+    // "Varsayılan olarak güvenli": her endpoint token ister,
+    // açık olması gerekenler [AllowAnonymous] ile işaretlenir
+    options.Filters.Add(new AuthorizeFilter());
+})
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 builder.Services.AddOpenApi();
@@ -31,7 +41,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseAuthorization();
+app.UseAuthentication();   // önce: "bu kim?" (token'ı oku)
+app.UseAuthorization();    // sonra: "buna izni var mı?"
 app.MapControllers();
 
 app.Run();

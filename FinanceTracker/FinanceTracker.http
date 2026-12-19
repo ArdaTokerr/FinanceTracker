@@ -1,6 +1,55 @@
-@FinanceTracker_HostAddress = http://localhost:5000
+@baseUrl = https://localhost:7069
 
-GET {{FinanceTracker_HostAddress}}/weatherforecast/
-Accept: application/json
+### 1) Kayıt ol
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
 
-###
+{
+  "email": "test@example.com",
+  "password": "Sifre1234",
+  "fullName": "Test Kullanıcı"
+}
+
+### 2) Giriş yap (token'ı yakalar)
+# @name login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "Sifre1234"
+}
+
+### 3) Ben kimim?
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### 4) Kategorilerim (kayıtta otomatik açılan 7 kategori)
+GET {{baseUrl}}/api/categories
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### 5) Bu ayın özeti
+GET {{baseUrl}}/api/reports/monthly-summary
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### 6) Token olmadan → 401 bekleniyor
+GET {{baseUrl}}/api/categories
+
+### 7) Yanlış şifre → 401 bekleniyor
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "YanlisSifre1"
+}
+
+### 8) Zayıf şifreyle kayıt → 400 bekleniyor
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "baska@example.com",
+  "password": "kisa",
+  "fullName": "Deneme"
+}

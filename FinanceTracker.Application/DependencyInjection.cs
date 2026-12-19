@@ -1,9 +1,11 @@
-﻿using FinanceTracker.Application.Categories;
+﻿using FinanceTracker.Application.Auth;
+using FinanceTracker.Application.Categories;
+using FinanceTracker.Application.Reports;
 using FinanceTracker.Application.Reports;
 using FinanceTracker.Application.Transactions;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
-using FinanceTracker.Application.Reports;
+using FinanceTracker.Application.Auth;
 
 namespace FinanceTracker.Application;
 
@@ -16,7 +18,7 @@ public static class DependencyInjection
         services.AddScoped<ICategoryService, CategoryService>();
         services.AddScoped<ITransactionService, TransactionService>();
         services.AddScoped<IReportService, ReportService>();
-
+        services.AddScoped<IAuthService, AuthService>();
         return services;
     }
 }

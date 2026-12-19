@@ -15,6 +15,7 @@ public class GlobalExceptionHandler(
             FluentValidation.ValidationException => (StatusCodes.Status400BadRequest, "Doğrulama hatası"),
             NotFoundException => (StatusCodes.Status404NotFound, "Kayıt bulunamadı"),
             ConflictException => (StatusCodes.Status409Conflict, "İşlem yapılamadı"),
+            UnauthorizedException => (StatusCodes.Status401Unauthorized, "Yetkisiz"),
             _ => (StatusCodes.Status500InternalServerError, "Beklenmeyen bir hata oluştu")
         };
 

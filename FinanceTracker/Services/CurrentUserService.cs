@@ -1,10 +1,21 @@
-﻿using FinanceTracker.Application.Common.Interfaces;
-using FinanceTracker.Infrastructure.Persistence;
+﻿using System.Security.Claims;
+using FinanceTracker.Application.Common.Exceptions;
+using FinanceTracker.Application.Common.Interfaces;
+using Microsoft.IdentityModel.JsonWebTokens;
 
 namespace FinanceTracker.Services;
 
-public class CurrentUserService : ICurrentUserService
+public class CurrentUserService(IHttpContextAccessor httpContextAccessor) : ICurrentUserService
 {
-    // TODO: JWT eklenince kullanıcı ID'si token'dan okunacak
-    public Guid UserId => SeedData.DemoUserId;
+    public Guid UserId
+    {
+        get
+        {
+            var sub = httpContextAccessor.HttpContext?.User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+
+            return Guid.TryParse(sub, out var userId)
+                ? userId
+                : throw new UnauthorizedException("Kullanıcı kimliği doğrulanamadı.");
+        }
+    }
 }

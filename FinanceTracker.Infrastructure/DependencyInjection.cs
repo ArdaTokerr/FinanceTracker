@@ -1,12 +1,14 @@
-﻿using FinanceTracker.Application.Categories;
+﻿using FinanceTracker.Application.Auth;
+using FinanceTracker.Application.Categories;
+using FinanceTracker.Application.Common.Interfaces;
 using FinanceTracker.Application.Reports;
 using FinanceTracker.Application.Transactions;
+using FinanceTracker.Infrastructure.Auth;
 using FinanceTracker.Infrastructure.Persistence;
 using FinanceTracker.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using FinanceTracker.Application.Reports;
 
 namespace FinanceTracker.Infrastructure;
 
@@ -17,9 +19,16 @@ public static class DependencyInjection
         services.AddDbContext<AppDbContext>(options =>
             options.UseNpgsql(configuration.GetConnectionString("DefaultConnection")));
 
+        // Repository'ler
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<ITransactionRepository, TransactionRepository>();
         services.AddScoped<IReportRepository, ReportRepository>();
+        services.AddScoped<IUserRepository, UserRepository>();
+
+        // Kimlik doğrulama
+        services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName));
+        services.AddSingleton<IPasswordHasher, IdentityPasswordHasher>();
+        services.AddSingleton<ITokenService, JwtTokenService>();
 
         return services;
     }
