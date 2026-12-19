@@ -53,3 +53,42 @@ Content-Type: application/json
   "password": "kisa",
   "fullName": "Deneme"
 }
+### ================= BÜTÇELER =================
+@marketId = BURAYA_MARKET_ID
+@maasId = BURAYA_MAAS_ID
+
+### 9) Market'e bu ay için 1000 TL bütçe koy
+POST {{baseUrl}}/api/budgets
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{ "categoryId": "{{marketId}}", "year": 2026, "month": 12, "monthlyLimit": 1000 }
+
+### 10) Market'e 850 TL harcama ekle (bütçenin %85'i)
+POST {{baseUrl}}/api/transactions
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{ "amount": 850, "date": "2026-12-19", "description": "Büyük market alışverişi", "categoryId": "{{marketId}}" }
+
+### 11) Bu ayın bütçeleri → Market: Warning, %85
+GET {{baseUrl}}/api/budgets
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### 12) Uyarılar → Market listede olmalı
+GET {{baseUrl}}/api/budgets/alerts
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### 13) Aynı bütçeyi tekrar oluştur → 409
+POST {{baseUrl}}/api/budgets
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{ "categoryId": "{{marketId}}", "year": 2026, "month": 12, "monthlyLimit": 2000 }
+
+### 14) Gelir kategorisine bütçe → 400
+POST {{baseUrl}}/api/budgets
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{ "categoryId": "{{maasId}}", "year": 2026, "month": 12, "monthlyLimit": 1000 }

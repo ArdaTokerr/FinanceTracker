@@ -1,4 +1,5 @@
 ﻿using FinanceTracker.Application.Auth;
+using FinanceTracker.Application.Budgets;
 using FinanceTracker.Application.Categories;
 using FinanceTracker.Application.Common.Interfaces;
 using FinanceTracker.Application.Reports;
@@ -9,6 +10,7 @@ using FinanceTracker.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using FinanceTracker.Application.Budgets;
 
 namespace FinanceTracker.Infrastructure;
 
@@ -24,6 +26,7 @@ public static class DependencyInjection
         services.AddScoped<ITransactionRepository, TransactionRepository>();
         services.AddScoped<IReportRepository, ReportRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IBudgetRepository, BudgetRepository>();
 
         // Kimlik doğrulama
         services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName));
