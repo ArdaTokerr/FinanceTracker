@@ -61,4 +61,19 @@ public class TransactionRepository(AppDbContext context) : ITransactionRepositor
     public void Remove(Transaction transaction) => context.Transactions.Remove(transaction);
 
     public Task SaveChangesAsync() => context.SaveChangesAsync();
+    public Task<List<Transaction>> GetForExportAsync(Guid userId, DateOnly? from, DateOnly? to)
+    {
+        IQueryable<Transaction> query = context.Transactions
+            .AsNoTracking()
+            .Include(t => t.Category)
+            .Where(t => t.UserId == userId);
+
+        if (from is not null)
+            query = query.Where(t => t.Date >= from);
+
+        if (to is not null)
+            query = query.Where(t => t.Date <= to);
+
+        return query.OrderBy(t => t.Date).ThenBy(t => t.CreatedAt).ToListAsync();
+    }
 }
