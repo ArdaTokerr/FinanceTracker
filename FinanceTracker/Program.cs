@@ -6,6 +6,8 @@ using FinanceTracker.Infrastructure;
 using FinanceTracker.Middleware;
 using FinanceTracker.Services;
 using Microsoft.AspNetCore.Mvc.Authorization;
+using FinanceTracker.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,6 +36,13 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 
 var app = builder.Build();
+// Docker gibi ortamlarda veritabanı tablolarını açılışta otomatik oluştur/güncelle
+if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    db.Database.Migrate();
+}
 
 app.UseExceptionHandler();
 

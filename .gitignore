@@ -480,3 +480,9 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Docker ortam deðiþkenleri (gizli)
+.env
+
+# Docker ortam deðiþkenleri (gizli)
+.env

@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:17
+    container_name: financetracker-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: financetracker
+    volumes:
+      - pgdata:/var/lib/postgresql/data   # konteyner silinse bile veri kalsın
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d financetracker"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    container_name: financetracker-api
+    depends_on:
+      db:
+        condition: service_healthy   # veritabanı gerçekten hazır olana kadar API başlamasın
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development   # Swagger açık olsun
+      ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=financetracker;Username=postgres;Password=${POSTGRES_PASSWORD}"
+      Jwt__Secret: ${JWT_SECRET}
+      Database__MigrateOnStartup: "true"
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:
